@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    SignalForge.DSP: platform-independent signal processing algorithms.
+    Dependency rule: references only SignalForge.Core. Must never reference WPF,
+    Windows-specific APIs, hosting, or persistence, so it can be reused cross-platform.
+  -->
+  <PropertyGroup>
+    <Description>Platform-independent digital signal processing algorithms for SignalForge.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SignalForge.Core\SignalForge.Core.csproj" />
+  </ItemGroup>
+
+</Project>

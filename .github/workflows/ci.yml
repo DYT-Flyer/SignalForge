@@ -29,10 +29,13 @@ jobs:
         with:
           global-json-file: global.json
 
+      # Separate steps: in a multi-line pwsh script only the last native command's
+      # exit code fails the step, which would hide a failed solution restore.
       - name: Restore
-        run: |
-          dotnet restore SignalForge.sln
-          dotnet tool restore
+        run: dotnet restore SignalForge.sln
+
+      - name: Restore tools
+        run: dotnet tool restore
 
       - name: Verify formatting
         run: dotnet format SignalForge.sln --verify-no-changes --no-restore

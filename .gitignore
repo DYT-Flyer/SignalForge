@@ -308,6 +308,9 @@ node_modules/
 # Visual Studio 6 workspace and project file (working project files containing files to include in project)
 *.dsw
 *.dsp
+# SignalForge: the rule above also matches the SignalForge.DSP project directory
+# (git matches case-insensitively on Windows), so re-include it explicitly.
+!src/SignalForge.DSP/
 
 # Visual Studio 6 technical files
 *.ncb
