@@ -30,8 +30,10 @@ public sealed class ArchitectureTests
     {
         XDocument document = LoadProject(project);
 
+        // MSBuild files use '\' separators on every OS, but on Linux Path only splits on '/',
+        // so normalize before extracting the project name.
         string[] actual = document.Descendants("ProjectReference")
-            .Select(element => Path.GetFileNameWithoutExtension(element.Attribute("Include")!.Value))
+            .Select(element => Path.GetFileNameWithoutExtension(element.Attribute("Include")!.Value.Replace('\\', '/')))
             .ToArray();
 
         string[] forbidden = actual.Except(allowed, StringComparer.Ordinal).ToArray();
