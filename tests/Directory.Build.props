@@ -1,0 +1,32 @@
+<Project>
+  <!-- Inherit the repository-wide settings, then apply test-specific overrides. -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <!--
+      xUnit v3 test projects are self-hosting executables built on Microsoft.Testing.Platform
+      (MTP). global.json opts `dotnet test` into MTP mode; each test project can also be run
+      directly with `dotnet run`.
+    -->
+    <OutputType>Exe</OutputType>
+    <!--
+      Test methods are not a public API: missing XML docs (CS1591) are allowed, as are
+      descriptive Method_Scenario_Expectation names with underscores (CA1707).
+      GenerateDocumentationFile stays enabled (inherited) because the compiler only
+      reports unnecessary usings (IDE0005) during build when it is on.
+    -->
+    <NoWarn>$(NoWarn);CS1591;CA1707</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <!-- Adds the `coverage` command-line options to the MTP test host. -->
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

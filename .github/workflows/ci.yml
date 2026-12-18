@@ -1,0 +1,108 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+
+jobs:
+  windows:
+    name: Windows · build, format, test, coverage, publish
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: |
+          dotnet restore SignalForge.sln
+          dotnet tool restore
+
+      - name: Verify formatting
+        run: dotnet format SignalForge.sln --verify-no-changes --no-restore
+
+      - name: Build
+        run: dotnet build SignalForge.sln --configuration Release --no-restore
+
+      - name: Test with coverage
+        run: >
+          dotnet test --solution SignalForge.sln --configuration Release --no-build
+          --coverage --coverage-output-format cobertura --results-directory TestResults
+
+      - name: Coverage report
+        if: always()
+        run: >
+          dotnet tool run reportgenerator
+          "-reports:TestResults/*.cobertura.xml"
+          "-targetdir:TestResults/coverage-report"
+          "-reporttypes:HtmlInline;Cobertura;MarkdownSummaryGithub"
+          "-assemblyfilters:+SignalForge;+SignalForge.*;-*.Tests;-SignalForge.IntegrationTests"
+
+      - name: Add coverage to job summary
+        if: always()
+        shell: pwsh
+        run: |
+          $summary = 'TestResults/coverage-report/SummaryGithub.md'
+          if (Test-Path $summary) { Get-Content $summary >> $env:GITHUB_STEP_SUMMARY }
+
+      - name: Upload test results and coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-windows
+          path: TestResults/
+          if-no-files-found: warn
+
+      - name: Publish desktop application
+        run: >
+          dotnet publish src/SignalForge.Desktop/SignalForge.Desktop.csproj
+          --configuration Release --runtime win-x64 --self-contained false
+          --output artifacts/SignalForge-win-x64
+
+      - name: Upload desktop application
+        uses: actions/upload-artifact@v4
+        with:
+          name: SignalForge-win-x64
+          path: artifacts/SignalForge-win-x64/
+          if-no-files-found: error
+
+  linux:
+    name: Linux · platform-independent libraries
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      # Only projects that target plain net10.0. The WPF project and its tests
+      # require Windows and are covered by the windows job.
+      - name: Build and test
+        shell: bash
+        run: |
+          set -euo pipefail
+          for project in \
+            tests/SignalForge.Core.Tests \
+            tests/SignalForge.DSP.Tests \
+            tests/SignalForge.Application.Tests \
+            tests/SignalForge.IntegrationTests
+          do
+            dotnet test --project "$project" --configuration Release
+          done

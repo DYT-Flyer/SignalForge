@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- BenchmarkDotNet suite. Always run in Release; see docs/performance.md for the command line. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <!-- Benchmark classes must be public for BenchmarkDotNet but are not a library API. -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <Optimize>true</Optimize>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\SignalForge.Core\SignalForge.Core.csproj" />
+    <ProjectReference Include="..\..\src\SignalForge.DSP\SignalForge.DSP.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BenchmarkDotNet" />
+  </ItemGroup>
+
+</Project>

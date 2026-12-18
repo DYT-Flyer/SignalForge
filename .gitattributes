@@ -1,0 +1,13 @@
+# Normalize line endings in the repository and check out source files with CRLF on every
+# platform, matching .editorconfig, so `dotnet format --verify-no-changes` gives the same
+# result on Windows and Linux CI runners.
+* text=auto eol=crlf
+
+*.sh text eol=lf
+
+*.png binary
+*.gif binary
+*.ico binary
+*.wav binary
+*.bin binary
+*.db binary

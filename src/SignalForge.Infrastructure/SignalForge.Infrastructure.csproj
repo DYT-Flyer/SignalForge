@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    SignalForge.Infrastructure: implementations of Application ports that touch the
+    outside world (file system, SQLite, hardware adapters, logging sinks).
+    Dependency rule: references Core, DSP and Application; never Desktop.
+  -->
+  <PropertyGroup>
+    <Description>File system, persistence and hardware adapter implementations for SignalForge.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SignalForge.Core\SignalForge.Core.csproj" />
+    <ProjectReference Include="..\SignalForge.Application\SignalForge.Application.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" />
+  </ItemGroup>
+
+</Project>

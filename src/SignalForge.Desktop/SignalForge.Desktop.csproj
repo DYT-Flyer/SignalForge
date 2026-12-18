@@ -1,0 +1,52 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    SignalForge.Desktop: WPF presentation layer and composition root.
+    It is the only project that knows about every layer; it wires them together
+    with dependency injection in Hosting/AppHost.cs.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!--
+      The Windows 10 SDK API level (19041) is required so NuGet selects SkiaSharp.Views.WPF's
+      net8.0-windows10.0.19041 assets (used by ScottPlot) instead of its .NET Framework fallback.
+      SupportedOSPlatformVersion keeps the minimum runtime OS at Windows 10 1809, the oldest
+      Windows release supported by .NET 10.
+    -->
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
+    <UseWPF>true</UseWPF>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AssemblyName>SignalForge</AssemblyName>
+    <RootNamespace>SignalForge.Desktop</RootNamespace>
+    <Description>SignalForge desktop application for signal generation, processing and spectral analysis.</Description>
+  </PropertyGroup>
+
+  <!--
+    App.xaml is compiled as a Page rather than the default ApplicationDefinition so that
+    WPF does not generate a Main method. Program.Main is the explicit entry point, which
+    lets the .NET generic host be built and started before any window exists.
+  -->
+  <ItemGroup>
+    <ApplicationDefinition Remove="App.xaml" />
+    <Page Include="App.xaml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SignalForge.Core\SignalForge.Core.csproj" />
+    <ProjectReference Include="..\SignalForge.DSP\SignalForge.DSP.csproj" />
+    <ProjectReference Include="..\SignalForge.Application\SignalForge.Application.csproj" />
+    <ProjectReference Include="..\SignalForge.Infrastructure\SignalForge.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <PackageReference Include="ScottPlot.WPF" />
+  </ItemGroup>
+
+</Project>

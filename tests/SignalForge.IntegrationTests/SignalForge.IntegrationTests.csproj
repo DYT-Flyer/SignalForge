@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Exercises the composed Application + Infrastructure layers with real DI, hosting and file I/O. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\SignalForge.Application\SignalForge.Application.csproj" />
+    <ProjectReference Include="..\..\src\SignalForge.Infrastructure\SignalForge.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+  </ItemGroup>
+
+</Project>

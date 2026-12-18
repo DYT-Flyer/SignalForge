@@ -1,0 +1,204 @@
+<Window x:Class="SignalForge.Desktop.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:SignalForge.Desktop.ViewModels"
+        xmlns:scottplot="clr-namespace:ScottPlot.WPF;assembly=ScottPlot.WPF"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance Type=vm:MainWindowViewModel, IsDesignTimeCreatable=False}"
+        Title="{Binding Title}"
+        Width="1600" Height="960" MinWidth="960" MinHeight="600"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource Brush.Background}"
+        Foreground="{StaticResource Brush.TextPrimary}"
+        FontFamily="{StaticResource Font.UI}"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Display">
+
+  <DockPanel>
+
+    <!-- ===================== Toolbar ===================== -->
+    <!--
+      Commands are bound in the phases that implement them (acquisition: Phase 5,
+      recording and export: Phase 8). Until then the buttons are visibly disabled
+      rather than wired to placeholder behavior.
+    -->
+    <Border DockPanel.Dock="Top" Style="{StaticResource Panel.Surface}" BorderThickness="0,0,0,1" Padding="6,4">
+      <StackPanel Orientation="Horizontal" KeyboardNavigation.TabNavigation="Continue">
+        <Button Style="{StaticResource Button.Toolbar}" Tag="&#xE7C3;" Content="New" IsEnabled="False"
+                ToolTip="New session" AutomationProperties.Name="New session" />
+        <Button Style="{StaticResource Button.Toolbar}" Tag="&#xE8E5;" Content="Open" IsEnabled="False"
+                ToolTip="Open recording" AutomationProperties.Name="Open recording" />
+        <Button Style="{StaticResource Button.Toolbar}" Tag="&#xE74E;" Content="Save" IsEnabled="False"
+                ToolTip="Save recording" AutomationProperties.Name="Save recording" />
+        <Border Style="{StaticResource Separator.Toolbar}" />
+        <Button Style="{StaticResource Button.Toolbar}" Tag="&#xE768;" Content="Start" IsEnabled="False"
+                ToolTip="Start acquisition" AutomationProperties.Name="Start acquisition" />
+        <Button Style="{StaticResource Button.Toolbar}" Tag="&#xE769;" Content="Pause" IsEnabled="False"
+                ToolTip="Pause acquisition" AutomationProperties.Name="Pause acquisition" />
+        <Button Style="{StaticResource Button.Toolbar}" Tag="&#xE71A;" Content="Stop" IsEnabled="False"
+                ToolTip="Stop acquisition" AutomationProperties.Name="Stop acquisition" />
+        <Button Style="{StaticResource Button.Toolbar}" Tag="&#xE7C8;" Content="Record" IsEnabled="False"
+                Foreground="{StaticResource Brush.Warning}"
+                ToolTip="Record samples to disk" AutomationProperties.Name="Record" />
+        <Border Style="{StaticResource Separator.Toolbar}" />
+        <Button Style="{StaticResource Button.Toolbar}" Tag="&#xEDE1;" Content="Export" IsEnabled="False"
+                ToolTip="Export data" AutomationProperties.Name="Export" />
+        <Button Style="{StaticResource Button.Toolbar}" Tag="&#xE713;" Content="Settings" IsEnabled="False"
+                ToolTip="Settings" AutomationProperties.Name="Settings" />
+      </StackPanel>
+    </Border>
+
+    <!-- ===================== Status bar ===================== -->
+    <StatusBar DockPanel.Dock="Bottom" DataContext="{Binding Status}">
+      <StatusBarItem AutomationProperties.Name="Acquisition status">
+        <TextBlock>
+          <Run Text="STATE" Foreground="{StaticResource Brush.TextSecondary}" />
+          <Run Text="{Binding AcquisitionState, Mode=OneWay}" Foreground="{StaticResource Brush.TraceGreen}" />
+        </TextBlock>
+      </StatusBarItem>
+      <Separator Background="{StaticResource Brush.Border}" />
+      <StatusBarItem AutomationProperties.Name="Sample rate">
+        <TextBlock Text="{Binding SampleRateHz, StringFormat='Fs {0:N0} Hz'}" />
+      </StatusBarItem>
+      <Separator Background="{StaticResource Brush.Border}" />
+      <StatusBarItem AutomationProperties.Name="Processing latency">
+        <TextBlock Text="{Binding ProcessingLatencyMs, StringFormat='Latency {0:F2} ms', TargetNullValue='Latency —'}" />
+      </StatusBarItem>
+      <Separator Background="{StaticResource Brush.Border}" />
+      <StatusBarItem AutomationProperties.Name="Buffer utilization">
+        <TextBlock Text="{Binding BufferUtilization, StringFormat='Buffer {0:P0}', TargetNullValue='Buffer —'}" />
+      </StatusBarItem>
+      <Separator Background="{StaticResource Brush.Border}" />
+      <StatusBarItem AutomationProperties.Name="Dropped samples">
+        <TextBlock Text="{Binding DroppedSamples, StringFormat='Dropped {0:N0}', TargetNullValue='Dropped —'}" />
+      </StatusBarItem>
+      <Separator Background="{StaticResource Brush.Border}" />
+      <StatusBarItem AutomationProperties.Name="Rendering frame rate">
+        <TextBlock Text="{Binding RenderFrameRate, StringFormat='{}{0:F0} FPS', TargetNullValue='— FPS'}" />
+      </StatusBarItem>
+    </StatusBar>
+
+    <!-- ===================== Workspace ===================== -->
+    <Grid Margin="4">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="270" MinWidth="200" />
+        <ColumnDefinition Width="4" />
+        <ColumnDefinition Width="*" MinWidth="400" />
+        <ColumnDefinition Width="4" />
+        <ColumnDefinition Width="250" MinWidth="200" />
+      </Grid.ColumnDefinitions>
+
+      <!-- Left control panel -->
+      <Border Grid.Column="0" Style="{StaticResource Panel.Surface}" Padding="12">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+          <StackPanel>
+            <TextBlock Style="{StaticResource Text.SectionHeader}" Text="ACQUISITION" />
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <Grid.RowDefinitions>
+                <RowDefinition Height="24" />
+                <RowDefinition Height="24" />
+                <RowDefinition Height="24" />
+                <RowDefinition Height="24" />
+                <RowDefinition Height="24" />
+                <RowDefinition Height="24" />
+              </Grid.RowDefinitions>
+
+              <TextBlock Grid.Row="0" Style="{StaticResource Text.Label}" Text="Sample rate" />
+              <TextBlock Grid.Row="0" Grid.Column="1" Style="{StaticResource Text.Value}" Text="{Binding SampleRateHz, StringFormat='{}{0:N0} Hz'}" />
+
+              <TextBlock Grid.Row="1" Style="{StaticResource Text.Label}" Text="Nyquist frequency" />
+              <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource Text.Value}" Text="{Binding NyquistFrequencyHz, StringFormat='{}{0:N0} Hz'}" />
+
+              <TextBlock Grid.Row="2" Style="{StaticResource Text.Label}" Text="Buffer size" />
+              <TextBlock Grid.Row="2" Grid.Column="1" Style="{StaticResource Text.Value}" Text="{Binding Settings.BufferSize, StringFormat='{}{0:N0} samples'}" />
+
+              <TextBlock Grid.Row="3" Style="{StaticResource Text.Label}" Text="Buffer duration" />
+              <TextBlock Grid.Row="3" Grid.Column="1" Style="{StaticResource Text.Value}" Text="{Binding BufferDurationMs, StringFormat='{}{0:F2} ms'}" />
+
+              <TextBlock Grid.Row="4" Style="{StaticResource Text.Label}" Text="FFT size" />
+              <TextBlock Grid.Row="4" Grid.Column="1" Style="{StaticResource Text.Value}" Text="{Binding Settings.FftSize.Length, StringFormat='{}{0:N0}'}" />
+
+              <TextBlock Grid.Row="5" Style="{StaticResource Text.Label}" Text="Refresh target" />
+              <TextBlock Grid.Row="5" Grid.Column="1" Style="{StaticResource Text.Value}" Text="{Binding Settings.TargetFrameRate, StringFormat='{}{0} FPS'}" />
+            </Grid>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+
+      <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" ResizeBehavior="PreviousAndNext"
+                    AutomationProperties.Name="Resize control panel" />
+
+      <!-- Central visualization area -->
+      <Grid Grid.Column="2">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="*" MinHeight="120" />
+          <RowDefinition Height="4" />
+          <RowDefinition Height="*" MinHeight="120" />
+          <RowDefinition Height="4" />
+          <RowDefinition Height="*" MinHeight="120" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Style="{StaticResource Panel.Surface}">
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Top" Style="{StaticResource Text.PanelTitle}" Text="TIME DOMAIN" />
+            <scottplot:WpfPlot x:Name="TimeDomainPlot" AutomationProperties.Name="Time-domain oscilloscope" />
+          </DockPanel>
+        </Border>
+
+        <GridSplitter Grid.Row="1" HorizontalAlignment="Stretch" ResizeBehavior="PreviousAndNext"
+                      AutomationProperties.Name="Resize time-domain plot" />
+
+        <Border Grid.Row="2" Style="{StaticResource Panel.Surface}">
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Top" Style="{StaticResource Text.PanelTitle}" Text="SPECTRUM" />
+            <scottplot:WpfPlot x:Name="SpectrumPlot" AutomationProperties.Name="Spectrum analyzer" />
+          </DockPanel>
+        </Border>
+
+        <GridSplitter Grid.Row="3" HorizontalAlignment="Stretch" ResizeBehavior="PreviousAndNext"
+                      AutomationProperties.Name="Resize spectrum plot" />
+
+        <Border Grid.Row="4" Style="{StaticResource Panel.Surface}">
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Top" Style="{StaticResource Text.PanelTitle}" Text="WATERFALL" />
+            <scottplot:WpfPlot x:Name="WaterfallPlot" AutomationProperties.Name="Waterfall spectrogram" />
+          </DockPanel>
+        </Border>
+      </Grid>
+
+      <GridSplitter Grid.Column="3" HorizontalAlignment="Stretch" ResizeBehavior="PreviousAndNext"
+                    AutomationProperties.Name="Resize measurement panel" />
+
+      <!-- Right measurement panel -->
+      <Border Grid.Column="4" Style="{StaticResource Panel.Surface}" Padding="12">
+        <StackPanel>
+          <TextBlock Style="{StaticResource Text.SectionHeader}" Text="MEASUREMENTS" />
+          <ItemsControl ItemsSource="{Binding Measurements.Items}" Focusable="False">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="{x:Type vm:MeasurementViewModel}">
+                <Grid Height="26" AutomationProperties.Name="{Binding Label}">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="40" />
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Style="{StaticResource Text.Label}" Text="{Binding Label}" />
+                  <TextBlock Grid.Column="1" Style="{StaticResource Text.Readout}"
+                             Text="{Binding Value, StringFormat='{}{0:G6}', TargetNullValue='—'}" />
+                  <TextBlock Grid.Column="2" Style="{StaticResource Text.Unit}" Text="{Binding Unit}" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+    </Grid>
+  </DockPanel>
+</Window>

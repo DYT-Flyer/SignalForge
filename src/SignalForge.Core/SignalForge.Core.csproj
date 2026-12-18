@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    SignalForge.Core: domain vocabulary shared by every layer.
+    Dependency rule: references NO other SignalForge project and NO third-party packages.
+  -->
+  <PropertyGroup>
+    <Description>Domain models, value types, configuration records and exceptions for SignalForge.</Description>
+  </PropertyGroup>
+
+</Project>
